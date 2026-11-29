@@ -30,27 +30,27 @@ public class ApiExceptionV2Controller {
         return new ErrorResult("BAD",ex.getMessage());
     }
 
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler // 매개변수에 IllegalArgumentException이 있으면 IllegalArgumentException.class 생략 가능
-    public ErrorResult illegalExHandlerV2(IllegalArgumentException ex) {
-        log.error("[exceptionHandler] ex",ex);
-        return new ErrorResult("BAD",ex.getMessage());
-    }
-
-    @ResponseStatus
-    @ExceptionHandler(UserException.class)
-    public ResponseEntity<ErrorResult> userExHandler(UserException ex) {
-        log.error("[exceptionHandler] ex",ex);
-        ErrorResult errorResult = new ErrorResult("BAD", ex.getMessage());
-        return new ResponseEntity<>(errorResult,HttpStatus.BAD_REQUEST);
-    }
-
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    @ExceptionHandler
-    public ErrorResult exHandler(Exception ex) { // 위에서 정의돼지 않은 예외(IllegalExcpetion,UserException 이외)
-        log.error("[exceptionHandler] ex",ex);   // 가 발생되면 여기서 예외 처리!
-        return new ErrorResult("EX",ex.getMessage());
-    }
+//    @ResponseStatus(HttpStatus.BAD_REQUEST)
+//    @ExceptionHandler // 매개변수에 IllegalArgumentException이 있으면 IllegalArgumentException.class 생략 가능
+//    public ErrorResult illegalExHandlerV2(IllegalArgumentException ex) {
+//        log.error("[exceptionHandler] ex",ex);
+//        return new ErrorResult("BAD",ex.getMessage());
+//    }
+//
+//    @ResponseStatus
+//    @ExceptionHandler(UserException.class)
+//    public ResponseEntity<ErrorResult> userExHandler(UserException ex) {
+//        log.error("[exceptionHandler] ex",ex);
+//        ErrorResult errorResult = new ErrorResult("BAD", ex.getMessage());
+//        return new ResponseEntity<>(errorResult,HttpStatus.BAD_REQUEST);
+//    }
+//
+//    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+//    @ExceptionHandler
+//    public ErrorResult exHandler(Exception ex) { // 위에서 정의돼지 않은 예외(IllegalExcpetion,UserException 이외)
+//        log.error("[exceptionHandler] ex",ex);   // 가 발생되면 여기서 예외 처리!
+//        return new ErrorResult("EX",ex.getMessage());
+//    }
 
     @GetMapping("/api2/members/{id}")
     public MemberDto getMember(@PathVariable String id) {
