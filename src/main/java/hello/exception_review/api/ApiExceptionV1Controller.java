@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 @RestController // @Controller + @ResponseBody
-public class ApiExceptionController {
+public class ApiExceptionV1Controller {
 
     @GetMapping("/api/members/{id}")
     public MemberDto getMember(@PathVariable String id) {

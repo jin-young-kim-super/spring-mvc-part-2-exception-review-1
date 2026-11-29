@@ -1,0 +1,58 @@
+API 예외처리의 어려운 점
+1. 우리가 직접 만든 API 예외 처리용 ExceptionResolver에서 API 예외처리인데 반드시 return new ModelAndVIew를 반환해야 했는데, 이건 오류 페이지에는 알맞지만 API 오류 응답으로서는
+필요하지가 않다. 
+
+2. API 응답에 메시지를 넣어 주기 위하여 HttpServeltResponse 객체에 setConetetnTYpe, setCahrater 등, 그리고 객체를 json으로 바꾸기 위해 ObjectMapper 사용 등 너무 코드가 복잡했다.
+
+3. 똑같은 API 예외여도 API 응답은 서로 다르다. 
+-> 예를 들어 똑같은 API 예외 발생 시에도 회원 가입 컨트롤러냐 주문 컨트롤러에서 발생한 예외인지에 따라서 API 응답 메시지 내용과 형태가 다르다. 
+그런데 이것을 ExceptionResolver를 직접 만들어서 구현하려면 매우 복잡해진다. 
+
+결론 : 지금까지의 BasicErrorResolver와 HandlerExceptionResolver 직접 구현 방식으로는 API 예외를 다루기가 어렵다. 
+ -> @ExceptionHanlder는 위 문제를 모두 해결하며, 실무에서는 대부분 이걸 사용한다.
+
+
+
+ResonstStatusExceptionResovler, DefaultExceptionResolver가 sendError(...)를 사용하는 이유(나의 추측)
+->
+그러나 언급을 하였짐나 여러모로 불편한 점이 있다.
+BasicErrorController는 HTML 오류 페이지를 처리하는 데에는 매우 적합하지만, 언급했던 이유 등으로
+API 예외 처리로는 적합하지 않은 방식이다. 그러나 ResponseStatusExceptionResolver, DefaultExceptionResovler는
+sendError(...) 처리 방식이므로 WAS에서 BasicErrorContorller를 재호출해서 API 오류 메세지를 만들어 낸다.
+그러나 @ExceptionHandler는 sendError(...) 처리를 하지 않기 떄문에 WAS에서 BasicErrorController를 재호출하지 않는다.
+ResonstStatusExceptionResovler, DefaultExceptionResolver는 그럼 왜 BasicErrorController를 재호출하도록 해 놓았을 까?
+나의 추측이지만 HTML 오류 페이지 기능을 그대로 사용하고 싶은 경우가 있을 때에 사용하기 위함인 것 같다.
+그래서 나는 API 오류 용으로는 @ExceptionHandler를 사용하여 개발자가 원하는 형태의 API 오류를 WAS의 재호출 없이 구현하고,
+나머지는 HTML 오류 페이지를 보내고 싶을 떄도 있고 또 경우에 따라서는 API 에러를 혼합 사용하고 싶어 API 오류 메시지가 그렇게 복잡하지 않아도 될 떄에
+@ResonseStatus를 사용하여 500 에러를 400에러로 바꾸고 싶을 떄거나, @ResponseStatus만으로는 한계가 있을 때
+DefaultExceptionHandler를 통해서 동적으로 Http Status 상태 코드나 오류 메시지를 바꿀 떄 사용하면 좋을 것 같다
+(그러나 API 오류코드는 실무에서 왠만해서다 @ExceptionHandler가 사용된다)
+(물론, @ExceptionHandler도 오류 페이지를 사용할 수가 있다!! 절대 @ExceptionHandler의 디폴트가 HttpConverMEssage를 통해서
+API 오류 페이지가 만들어 지는 것이 아님에 주의!! 우리가 컨트롤러에서 @ResponseBody를 붙여 줬기 때문에 API 형식으로 응답이 나가는 것이다)
+
+
+
+@ExceptionHandler의 특징들
+1. 부모 예외 클래스보다 자식 예외 클래스를 우선 호출한다
+-> 항상 자식 예외 클래스가 우선 순위를 가진다.
+
+ex) 자식 예외 클래스
+@ExceptionHandler(IllegalArgumentException.class)
+public ErrorResult illegalExHandle(IllegalArgumentException e) {
+ log.error("[exceptionHandle] ex", e);
+ return new ErrorResult("BAD", e.getMessage());
+}
+
+ex) 부모 예외 클래스
+@ExceptionHandler
+public ErrorResult exHandler(Exception ex) {
+    log.error("[exceptionHandler] ex",ex);
+    return new ErrorResult("EX",ex.getMessage());
+}
+
+2. 여러 예외 클래스를 하나의 메서드로 처리 가능
+@ExceptionHandler({AException.class, BException.class})
+public String ex(Exception e) { // 2개 이상의 예외 클래스 중 어느 예외가 발생해도
+                                // Exception 부모 예외 클래스로 다 받을 수가 있다.
+ log.info("exception e", e);
+}
