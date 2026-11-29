@@ -1,0 +1,26 @@
+@ExceptionHandler를 통해서 API 오류 응답을 굉장히 깔끔하게 처리할 수가 있었다. 
+그러나 1가지 문제점이 있다. 
+컨트롤러가 예외 처리 책임을 지고 있다는 것이다. 
+이번에는 @ControllerAdvice를 통해 컨트롤러와 예외정책을 분리하는 법을 배우겠다.
+
+
+@ControllerAdvice 역할 : @ExceptionHandler, @InitBinder 기능을 부여!
+-> @ControllerAdvice에 적용 컨트롤러를 지정하지 않으면 모든 컨트롤러에 적용된다(글로벌 적용)
+
+
+@ControllerAdvice의 대상 지정 3가지 방법
+1. 에노테이션으로 지정
+ex)
+@ControllerAdvice(annotations=RestController.clss)
+-> @RestController 에노테이션이 붙은 모든 컨트롤러
+
+2. 패키지 기반
+ex)
+@ControllerAdivce("org.example.addFormController")
+-> 예를 들어 상품 관련 컨트로러 모두에 적용하고 싶을 때 해당 패키지들이 있는 패키지명 명을 지정하면 된다.
+그게 아니라 회원 관련 컨트롤러 패키지 명을 지정하면 그 [하위 모든 패키지들]이 지정된다.
+(보통은 관련 기능 컨트롤러가 하나의 컨트롤로에 저장에 돼 있으니!!!)
+
+3.컨트롤러 클래스를 직접 지정
+@ControllerAdvice({Acontroller.class, Bcontroller.class}
+-> 물론 Acontroller.class, Bcontroller.class의 자식 컨트롤러로 모두 적용된다.
